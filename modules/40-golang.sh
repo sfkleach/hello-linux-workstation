@@ -2,9 +2,9 @@
 # modules/40-golang.sh — official Go toolchain.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../versions.sh"
 
 if ! command -v go &>/dev/null; then
-    GO_VERSION="1.27.1"
     case "$(uname -m)" in
         x86_64)          ARCH=amd64 ;;
         aarch64|arm64)   ARCH=arm64 ;;

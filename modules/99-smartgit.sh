@@ -5,9 +5,10 @@
 # something a package manager tracks automatically.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../versions.sh"
 
-# Bump from https://www.syntevo.com/smartgit/download/ when a newer release is wanted.
-SMARTGIT_VERSION="26_1_052"
+# SMARTGIT_VERSION is pinned in versions.sh — bump it there (by hand, or via
+# `just update`) when a newer release is wanted.
 INSTALL_DIR="/opt/smartgit"
 
 if command -v smartgit &>/dev/null; then

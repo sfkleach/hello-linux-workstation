@@ -34,13 +34,17 @@ list:
 check:
     #!/usr/bin/env bash
     set -euo pipefail
-    for f in setup.sh lib/*.sh modules/*.sh; do
+    for f in setup.sh versions.sh lib/*.sh modules/*.sh scripts/*.sh; do
         bash -n "$f" && echo "OK: $f"
     done
 
-# Report any hardcoded tool versions (Go, SmartGit, Proton Mail) that are behind upstream. Read-only.
+# Report any pinned versions.sh entries (Go, SmartGit, Proton Mail) that are behind upstream. Read-only.
 versions:
     @./scripts/check-versions.sh
+
+# Bump versions.sh in place for whichever pinned tool is behind and has a reliable upstream lookup. Doesn't reinstall anything.
+update:
+    @./scripts/update-versions.sh
 
 # Export your current personal Claude Code skills (~/.claude/skills/, excluding synced/) into dotfiles/claude-skills/.
 export-skills:

@@ -4,15 +4,16 @@
 # Mail Bridge, which kept breaking itself via its own auto-updater.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../versions.sh"
 
 if command -v proton-mail &>/dev/null; then
     success "Proton Mail already installed."
     exit 0
 fi
 
-# Bump from https://proton.me/mail/download when a newer release is wanted.
+# PROTONMAIL_VERSION is pinned in versions.sh — bump it there (by hand, or
+# via `just update`) when a newer release is wanted.
 # The filename itself is fixed ("-beta" and all); only the version in the path changes.
-PROTONMAIL_VERSION="1.13.4"
 DEB_URL="https://proton.me/download/mail/linux/${PROTONMAIL_VERSION}/ProtonMail-desktop-beta.deb"
 
 info "Installing Proton Mail ${PROTONMAIL_VERSION}…"

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# scripts/check-versions.sh — report any hardcoded tool versions in modules/
-# that are behind the current upstream release. Read-only: never installs
-# or modifies anything, just compares and prints. Run via `just versions`.
+# scripts/check-versions.sh — report any pinned versions in versions.sh that
+# are behind the current upstream release. Read-only: never installs or
+# modifies anything, just compares and prints. Run via `just versions`.
 set -uo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$ROOT_DIR/versions.sh"
+source "$ROOT_DIR/scripts/lib-versions.sh"
 
 report() {
     local name="$1" current="$2" latest="$3"
@@ -16,26 +18,18 @@ report() {
     fi
 }
 
-echo "Checking hardcoded versions against upstream (best-effort; some of"
-echo "these have no real API and are scraped from a download page):"
+echo "Checking versions.sh against upstream (best-effort; some of these"
+echo "have no real API and are scraped from a download page):"
 echo
 
-# Go — has a real JSON API, so this one should be reliable.
-GO_CURRENT=$(grep -oP 'GO_VERSION="\K[^"]+' modules/40-golang.sh)
-GO_LATEST=$(curl -fsSL 'https://go.dev/dl/?mode=json' 2>/dev/null | grep -oP '"version":\s*"go\K[^"]+' | head -1)
-report "Go" "$GO_CURRENT" "$GO_LATEST"
-
-# SmartGit — no API; scrape the download page for a version-shaped string.
-SG_CURRENT=$(grep -oP 'SMARTGIT_VERSION="\K[^"]+' modules/99-smartgit.sh)
-SG_LATEST=$(curl -fsSL 'https://www.syntevo.com/smartgit/download/' 2>/dev/null | grep -oP 'smartgit-\K[0-9]+_[0-9]+_[0-9]+' | head -1)
-report "SmartGit" "$SG_CURRENT" "$SG_LATEST"
-
-# Proton Mail — no API; scrape the download page for a version-shaped path segment.
-PM_CURRENT=$(grep -oP 'PROTONMAIL_VERSION="\K[^"]+' modules/77-protonmail.sh)
-PM_LATEST=$(curl -fsSL 'https://proton.me/mail/download' 2>/dev/null | grep -oP '/mail/linux/\K[0-9]+\.[0-9]+\.[0-9]+' | head -1)
-report "Proton Mail" "$PM_CURRENT" "$PM_LATEST"
+report "Go" "$GO_VERSION" "$(latest_go_version)"
+report "SmartGit" "$SMARTGIT_VERSION" "$(latest_smartgit_version)"
+report "Proton Mail" "$PROTONMAIL_VERSION" "$(latest_protonmail_version)"
 
 echo
 echo "Everything else (just, lazygit, balenaEtcher, rustup, uv, fnm/Node,"
-echo "VS Code, Chromium, Typora, Podman, KeePassXC, Keybase, Claude Code CLI)"
+echo "VS Code, Chromium, Typora, Podman, KeePassXC, Keybase, Haxe, Claude Code CLI)"
 echo "already installs whatever is currently latest — nothing to check."
+echo
+echo "Run 'just update' to automatically bump versions.sh for whichever of"
+echo "the above is both behind and has a reliable upstream lookup."

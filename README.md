@@ -29,7 +29,8 @@ just retry          # alias for the above, for after a module failed
 just module rust    # re-run just one module, by name or number
 just list           # show every module in run order
 just check          # bash -n syntax-check everything, no changes made
-just versions       # report which hardcoded tool versions are behind upstream
+just versions       # report which versions.sh pins are behind upstream
+just update         # bump versions.sh in place for whichever can be auto-checked
 just export-skills  # copy your personal Claude Code skills into this repo
 ```
 
@@ -137,20 +138,38 @@ alongside it — those are what this syncs.
   that's intentional, not a bug. The repo is the source of truth in this
   direction; `export-skills` is the source of truth in the other.
 
-## Checking for stale hardcoded versions
+## Pinned versions: checking and updating
 
 Most tools install "whatever is currently latest" automatically (rustup,
 uv, fnm, the `just`/lazygit/balenaEtcher installers all check upstream
-themselves). Three don't, because they have no real update API and are
-pinned to a version string that has to be bumped by hand: Go
-(`GO_VERSION` in `40-golang.sh`), SmartGit (`SMARTGIT_VERSION` in
-`99-smartgit.sh`), and Proton Mail (`PROTONMAIL_VERSION` in
-`77-protonmail.sh`).
+themselves). Three don't, because they have no real update API and have
+to be pinned to a specific version: Go, SmartGit, and Proton Mail. Their
+pins live in one place, `versions.sh` at the repo root — each of the
+three modules just `source`s it rather than declaring its own version
+string.
 
-`scripts/check-versions.sh` (or `just versions`) checks those three
-against upstream and reports any that are behind — Go via its official
-JSON API, SmartGit and Proton Mail by best-effort scraping of their
-download pages, since neither publishes an API. It's read-only: it never
-installs or edits anything, just prints a report. A `latest=?` result
-means the scrape didn't find a match (page changed, or blocked) — check
-the download page by hand in that case.
+```bash
+just versions   # read-only: reports any of the three that are behind upstream
+just update     # writes: bumps versions.sh in place for whichever is both
+                # behind and has a reliable upstream lookup
+```
+
+`just versions` (`scripts/check-versions.sh`) checks Go via its official
+JSON API, and SmartGit/Proton Mail by best-effort scraping of their
+download pages, since neither publishes an API. A `latest=?` result means
+the scrape didn't find a match (page changed, or blocked) — check the
+download page by hand in that case; the same uncertainty applies to
+`just update`, which will simply leave that one pin alone rather than
+guess.
+
+Either way, **bumping the pin doesn't reinstall anything** — `40-golang.sh`
+and `99-smartgit.sh` only install when the tool isn't already present, so
+upgrading still means removing the existing install first (e.g.
+`sudo rm -rf /usr/local/go`) and then re-running the module:
+
+```bash
+just update            # bumps versions.sh
+sudo rm -rf /usr/local/go
+just module golang      # installs the now-current pinned version
+```
+
