@@ -30,6 +30,7 @@ just module rust    # re-run just one module, by name or number
 just list           # show every module in run order
 just check          # bash -n syntax-check everything, no changes made
 just versions       # report which hardcoded tool versions are behind upstream
+just export-skills  # copy your personal Claude Code skills into this repo
 ```
 
 ## What it sets up
@@ -53,6 +54,7 @@ just versions       # report which hardcoded tool versions are behind upstream
 | `78-balena-etcher.sh` | balenaEtcher, from the official Linux zip, unpacked to `/opt/balenaEtcher` |
 | `80-podman.sh` | Podman + `podman-compose` |
 | `90-claude-code.sh` | Claude Code CLI (`npm install -g @anthropic-ai/claude-code`) |
+| `91-claude-skills.sh` | Personal Claude Code skills from `dotfiles/claude-skills/` → `~/.claude/skills/` |
 | `98-keybase.sh` | Keybase, from the official `.deb`, then `run_keybase` to finish setup |
 | `99-smartgit.sh` | SmartGit, from the official tarball, unpacked to `/opt/smartgit`, with its desktop menu item |
 
@@ -107,6 +109,33 @@ Since modules are just standalone scripts, you can re-run one on its own:
 ```bash
 ./modules/50-rust.sh
 ```
+
+## Syncing your personal Claude Code skills
+
+`~/.claude/skills/` holds two kinds of thing: a `synced/` directory that
+Claude Code itself manages (never touched by either side of this), and
+whatever personal skills you've hand-authored or installed yourself
+alongside it — those are what this syncs.
+
+- **Capture them into the repo**, on whichever machine you actually edited
+  a skill on:
+  ```bash
+  just export-skills
+  ```
+  This copies everything in `~/.claude/skills/` except `synced/` into
+  `dotfiles/claude-skills/`, removing the repo's copy of anything that no
+  longer exists on the machine, so the repo doesn't accumulate stale
+  skills. Review with `git status`/`git diff` and commit when ready.
+
+- **Install them on a machine**, as part of `./setup.sh` or on their own:
+  ```bash
+  just module claude-skills
+  ```
+  This is a plain copy, not a symlink: editing an installed skill doesn't
+  change the repo, and running it again re-syncs every skill from the
+  repo, overwriting any same-named directory already on the machine —
+  that's intentional, not a bug. The repo is the source of truth in this
+  direction; `export-skills` is the source of truth in the other.
 
 ## Checking for stale hardcoded versions
 
