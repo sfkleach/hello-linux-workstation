@@ -41,3 +41,7 @@ check:
 # Report any hardcoded tool versions (Go, SmartGit, Proton Mail) that are behind upstream. Read-only.
 versions:
     @./scripts/check-versions.sh
+
+# Export your current personal Claude Code skills (~/.claude/skills/, excluding synced/) into dotfiles/claude-skills/.
+export-skills:
+    @./scripts/export-claude-skills.sh
