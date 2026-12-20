@@ -1,19 +1,28 @@
 #!/usr/bin/env bash
 # modules/99-smartgit.sh — SmartGit, installed from the official tarball
 # (syntevo explicitly doesn't recommend the .deb bundle). Runs last, after
-# everything else, since a version bump here is a manual edit rather than
-# something a package manager tracks automatically.
+# everything else has had a chance to install. Upgrades in place whenever
+# SMARTGIT_VERSION in versions.sh is ahead of what's installed — tracked
+# via a marker file inside the install dir, since there's no `smartgit
+# --version` this module can confidently rely on.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../versions.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../scripts/lib-versions.sh"
 
-# SMARTGIT_VERSION is pinned in versions.sh — bump it there (by hand, or via
-# `just update`) when a newer release is wanted.
 INSTALL_DIR="/opt/smartgit"
+VERSION_MARKER="$INSTALL_DIR/.hlw-pinned-version"
 
-if command -v smartgit &>/dev/null; then
-    success "SmartGit already installed."
+INSTALLED_VERSION=""
+[[ -f "$VERSION_MARKER" ]] && INSTALLED_VERSION=$(cat "$VERSION_MARKER")
+
+if [[ -n "$INSTALLED_VERSION" ]] && ! is_version_newer "$INSTALLED_VERSION" "$SMARTGIT_VERSION"; then
+    success "SmartGit $INSTALLED_VERSION already satisfies the $SMARTGIT_VERSION pin."
     exit 0
+fi
+
+if command -v smartgit &>/dev/null && [[ -z "$INSTALLED_VERSION" ]]; then
+    warn "SmartGit is installed but predates version tracking — reinstalling $SMARTGIT_VERSION to establish it."
 fi
 
 info "Installing SmartGit ${SMARTGIT_VERSION}…"
@@ -34,6 +43,7 @@ UNPACKED_ROOT=$(dirname "$(dirname "$LAUNCHER")")
 
 sudo rm -rf "$INSTALL_DIR"
 sudo mv "$UNPACKED_ROOT" "$INSTALL_DIR"
+echo "$SMARTGIT_VERSION" | sudo tee "$VERSION_MARKER" >/dev/null
 sudo ln -sf "$INSTALL_DIR/bin/smartgit.sh" /usr/local/bin/smartgit
 success "SmartGit ${SMARTGIT_VERSION} installed to $INSTALL_DIR (launch: smartgit)."
 

@@ -46,6 +46,12 @@ versions:
 update:
     @./scripts/update-versions.sh
 
+# Re-run the version-pinned modules (Go, SmartGit, Proton Mail). Each only reinstalls if versions.sh's pin is ahead of what's actually installed — safe to run any time, usually a fast no-op.
+upgrade:
+    bash modules/40-golang.sh
+    bash modules/99-smartgit.sh
+    bash modules/77-protonmail.sh
+
 # Export your current personal Claude Code skills (~/.claude/skills/, excluding synced/) into dotfiles/claude-skills/.
 export-skills:
     @./scripts/export-claude-skills.sh
