@@ -16,7 +16,7 @@ VERSION_MARKER="$INSTALL_DIR/.hlw-pinned-version"
 INSTALLED_VERSION=""
 [[ -f "$VERSION_MARKER" ]] && INSTALLED_VERSION=$(cat "$VERSION_MARKER")
 
-if [[ -n "$INSTALLED_VERSION" ]] && ! is_version_newer "$INSTALLED_VERSION" "$SMARTGIT_VERSION"; then
+if command -v smartgit &>/dev/null && [[ -n "$INSTALLED_VERSION" ]] && ! is_version_newer "$INSTALLED_VERSION" "$SMARTGIT_VERSION"; then
     success "SmartGit $INSTALLED_VERSION already satisfies the $SMARTGIT_VERSION pin."
     exit 0
 fi

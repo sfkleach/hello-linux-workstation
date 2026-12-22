@@ -15,7 +15,7 @@ VERSION_MARKER="$HOME/.cache/hello-linux-workstation/protonmail-version"
 INSTALLED_VERSION=""
 [[ -f "$VERSION_MARKER" ]] && INSTALLED_VERSION=$(cat "$VERSION_MARKER")
 
-if [[ -n "$INSTALLED_VERSION" ]] && ! is_version_newer "$INSTALLED_VERSION" "$PROTONMAIL_VERSION"; then
+if command -v proton-mail &>/dev/null && [[ -n "$INSTALLED_VERSION" ]] && ! is_version_newer "$INSTALLED_VERSION" "$PROTONMAIL_VERSION"; then
     success "Proton Mail $INSTALLED_VERSION already satisfies the $PROTONMAIL_VERSION pin."
     exit 0
 fi

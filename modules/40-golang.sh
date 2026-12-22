@@ -10,8 +10,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/../versions.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../scripts/lib-versions.sh"
 
 INSTALLED_VERSION=""
-if command -v go &>/dev/null; then
-    INSTALLED_VERSION=$(go version 2>/dev/null | grep -oP 'go\K[0-9]+\.[0-9]+(\.[0-9]+)?') || true
+# Fall back to the install location: PATH may not include it yet on a first run.
+GO_BIN=$(command -v go || echo /usr/local/go/bin/go)
+if [[ -x "$GO_BIN" ]]; then
+    INSTALLED_VERSION=$("$GO_BIN" version 2>/dev/null | grep -oP 'go\K[0-9]+\.[0-9]+(\.[0-9]+)?') || true
 fi
 
 if [[ -n "$INSTALLED_VERSION" ]] && ! is_version_newer "$INSTALLED_VERSION" "$GO_VERSION"; then
